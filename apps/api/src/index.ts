@@ -5,9 +5,8 @@ import db from "./lib/database/db";
 import { scheduledEmail } from "./lib/database/schema";
 import { AddScheduledEmailSchema } from "./lib/zod";
 import { Queue } from "bullmq";
-import EmailSchedulerJob from "./jobs/emailScheduler";
-import { Worker } from "bullmq";
 import Redis from "ioredis";
+import { emailWorker } from "./workers/emailWorker";
 
 const app = new Hono();
 
@@ -31,21 +30,9 @@ const connection = {
 
 const redis = new Redis(connection);
 
-export const emailQueue = new Queue("email-queue", {
+export const emailQueue = new Queue("send-mail", {
   connection,
 });
-
-const emailWorker = new Worker(
-  "email-queue",
-  async (job) => {
-    console.log("Processing job:", job.id, job.data);
-
-    await new Promise((r) => setTimeout(r, 1000));
-
-    return { success: true };
-  },
-  { connection },
-);
 
 emailWorker.on("completed", (job) => {
   console.log(`Job ${job.id} completed`);
@@ -80,7 +67,14 @@ app.post("/schedule-email", async (c) => {
       .values({ from, to, subject, bodyMD })
       .returning();
 
-    await EmailSchedulerJob(emailQueue);
+    console.log("hi");
+
+    await emailQueue.add("send-mail", {
+      from,
+      to,
+      subject,
+      html: bodyMD,
+    });
 
     return c.json(
       {
