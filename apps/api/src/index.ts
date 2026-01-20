@@ -8,21 +8,20 @@ import { Queue } from "bullmq";
 import Redis from "ioredis";
 import { emailWorker } from "./workers/emailWorker";
 import { htmlToText } from "html-to-text";
-import { email } from "zod";
 
 const app = new Hono();
 
-app.use(
-  "/api/auth/*",
-  cors({
-    origin: "http://localhost:3000",
-    allowHeaders: ["Content-Type", "Authorization"],
-    allowMethods: ["POST", "GET", "OPTIONS"],
-    exposeHeaders: ["Content-Length"],
-    maxAge: 600,
-    credentials: true,
-  }),
-);
+// app.use(
+//   "*",
+//   cors({
+//     origin: "http://localhost:3000",
+//     allowHeaders: ["Content-Type", "Authorization"],
+//     allowMethods: ["POST", "GET", "OPTIONS"],
+//     exposeHeaders: ["Content-Length"],
+//     maxAge: 600,
+//     credentials: true,
+//   }),
+// );
 
 const connection = {
   host: process.env.REDIS_HOST,
@@ -51,6 +50,11 @@ app.on(["POST", "GET"], "/api/auth/*", (c) => {
 
 app.get("/", async (c) => {
   return c.json({ message: `Good ${await redis.get("health")}` });
+});
+
+app.get("/clear-jobs", async (c) => {
+  await redis.flushall();
+  return c.json({ message: "Done" });
 });
 
 app.post("/schedule-email", async (c) => {
