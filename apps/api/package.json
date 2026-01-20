@@ -1,0 +1,13 @@
+{
+  "name": "api",
+  "scripts": {
+    "dev": "bun run --env-file=.env.local --hot src/index.ts"
+  },
+  "dependencies": {
+    "better-auth": "^1.4.15",
+    "hono": "^4.11.4"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}
