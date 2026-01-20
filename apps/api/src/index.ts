@@ -8,6 +8,7 @@ import { Queue } from "bullmq";
 import Redis from "ioredis";
 import { emailWorker } from "./workers/emailWorker";
 import { htmlToText } from "html-to-text";
+import { isValidCron } from "cron-validator";
 
 const app = new Hono();
 
@@ -66,7 +67,9 @@ app.post("/schedule-email", async (c) => {
       return c.json(parsed.error, 400);
     }
 
-    const { from, to, subject, html } = parsed.data;
+    const { from, to, subject, html, cron } = parsed.data;
+
+    if (!isValidCron(cron)) throw new Error("Invalid Cron Expression");
 
     // Extracts the text content from html
     const text = htmlToText(html, {
@@ -75,13 +78,13 @@ app.post("/schedule-email", async (c) => {
 
     const [created] = await db
       .insert(scheduledEmail)
-      .values({ from, to, subject, html, text })
+      .values({ from, to, subject, html, text, cron })
       .returning();
 
-    await emailQueue.upsertJobScheduler(
+    const completed = await emailQueue.upsertJobScheduler(
       `firstjob-${Math.floor(Math.random() * (1000 - 500)) + 500}`,
       {
-        pattern: "2 * * * * *",
+        pattern: cron,
       },
       {
         name: "send-mail",
@@ -92,8 +95,14 @@ app.post("/schedule-email", async (c) => {
           text,
           html,
         },
+        opts: {
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
       },
     );
+
+    console.log("Completed Job", completed.id);
 
     return c.json(
       {

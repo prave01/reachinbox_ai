@@ -11,7 +11,9 @@ const connection = {
 export const emailWorker = new Worker(
   "send-mail",
   async (job: Job<AddScheduledEmail & { text: string }>) => {
-    const { from, to, subject, html, text } = job.data;
+    const { from, to, subject, html, text, cron } = job.data;
+
+    console.log("Cron at -", cron);
 
     await sendEmail({
       from,

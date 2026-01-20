@@ -1,5 +1,5 @@
 {
-  "id": "74b7d3dd-cdb8-4c5d-a0d4-5df1c5e59587",
+  "id": "e505a55f-0013-41d9-a7b8-c92d19743569",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -164,6 +164,12 @@
         },
         "text": {
           "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cron": {
+          "name": "cron",
           "type": "text",
           "primaryKey": false,
           "notNull": true

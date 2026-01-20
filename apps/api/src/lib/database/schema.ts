@@ -87,6 +87,7 @@ export const scheduledEmail = pgTable("scheduledEmail", {
   subject: text("subject").notNull(),
   html: text("html").notNull(),
   text: text("text").notNull(),
+  cron: text("cron").notNull(),
 });
 
 export const userRelations = relations(user, ({ many }) => ({
