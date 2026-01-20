@@ -1,5 +1,12 @@
-import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, index } from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  index,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -72,6 +79,14 @@ export const verification = pgTable(
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
+
+export const scheduledEmail = pgTable("scheduledEmail", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  from: text("from").notNull(),
+  to: text("to").array().notNull().default(sql`'{}'::text[]`),
+  subject: text("subject").notNull(),
+  bodyMD: text("bodyMD").notNull(),
+});
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),

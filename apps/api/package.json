@@ -1,7 +1,7 @@
 {
   "name": "api",
   "scripts": {
-    "dev": "bun run --env-file=.env.local --hot src/index.ts & bunx drizzle-kit studio",
+    "dev": "bun run --env-file=.env --watch --hot src/index.ts & bunx drizzle-kit studio",
     "db:generate": "bunx drizzle-kit generate",
     "db:migrate": "bunx drizzle-kit migrate"
   },
@@ -9,8 +9,11 @@
     "@auth/drizzle-adapter": "^1.11.1",
     "better-auth": "^1.4.15",
     "drizzle-orm": "^0.45.1",
+    "drizzle-zod": "^0.8.3",
     "hono": "^4.11.4",
-    "pg": "^8.17.1"
+    "ioredis": "^5.9.2",
+    "pg": "^8.17.1",
+    "zod": "^4.3.5"
   },
   "devDependencies": {
     "@types/bun": "latest",
