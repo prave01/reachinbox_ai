@@ -7,6 +7,7 @@ import { AddScheduledEmailSchema } from "./lib/zod";
 import { Queue } from "bullmq";
 import Redis from "ioredis";
 import { emailWorker } from "./workers/emailWorker";
+import { text } from "drizzle-orm/gel-core";
 
 const app = new Hono();
 
@@ -67,13 +68,12 @@ app.post("/schedule-email", async (c) => {
       .values({ from, to, subject, bodyMD })
       .returning();
 
-    console.log("hi");
-
     await emailQueue.add("send-mail", {
       from,
       to,
       subject,
-      html: bodyMD,
+      text: data.text,
+      bodyMD,
     });
 
     return c.json(

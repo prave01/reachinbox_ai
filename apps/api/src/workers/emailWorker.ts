@@ -10,14 +10,15 @@ const connection = {
 
 export const emailWorker = new Worker(
   "send-mail",
-  async (job: Job<AddScheduledEmail>) => {
-    const { from, to, subject, bodyMD } = job.data;
+  async (job: Job<AddScheduledEmail & { text: string }>) => {
+    const { from, to, subject, text, bodyMD } = job.data;
 
     await sendEmail({
-      subject,
       from,
-      html: bodyMD,
       to: to as string[],
+      subject,
+      text,
+      html: bodyMD,
     });
 
     return { success: true };
