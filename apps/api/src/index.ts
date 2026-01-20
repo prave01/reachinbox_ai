@@ -7,7 +7,8 @@ import { AddScheduledEmailSchema } from "./lib/zod";
 import { Queue } from "bullmq";
 import Redis from "ioredis";
 import { emailWorker } from "./workers/emailWorker";
-import { text } from "drizzle-orm/gel-core";
+import { htmlToText } from "html-to-text";
+import { email } from "zod";
 
 const app = new Hono();
 
@@ -61,20 +62,34 @@ app.post("/schedule-email", async (c) => {
       return c.json(parsed.error, 400);
     }
 
-    const { from, to, subject, bodyMD } = parsed.data;
+    const { from, to, subject, html } = parsed.data;
+
+    // Extracts the text content from html
+    const text = htmlToText(html, {
+      wordwrap: 130,
+    });
 
     const [created] = await db
       .insert(scheduledEmail)
-      .values({ from, to, subject, bodyMD })
+      .values({ from, to, subject, html, text })
       .returning();
 
-    await emailQueue.add("send-mail", {
-      from,
-      to,
-      subject,
-      text: data.text,
-      bodyMD,
-    });
+    await emailQueue.upsertJobScheduler(
+      `firstjob-${Math.floor(Math.random() * (1000 - 500)) + 500}`,
+      {
+        pattern: "2 * * * * *",
+      },
+      {
+        name: "send-mail",
+        data: {
+          from,
+          to,
+          subject,
+          text,
+          html,
+        },
+      },
+    );
 
     return c.json(
       {

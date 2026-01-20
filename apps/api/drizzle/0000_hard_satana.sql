@@ -19,7 +19,8 @@ CREATE TABLE "scheduledEmail" (
 	"from" text NOT NULL,
 	"to" text[] DEFAULT '{}'::text[] NOT NULL,
 	"subject" text NOT NULL,
-	"bodyMD" text NOT NULL
+	"html" text NOT NULL,
+	"text" text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "session" (

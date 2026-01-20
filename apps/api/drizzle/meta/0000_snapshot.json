@@ -1,5 +1,5 @@
 {
-  "id": "82d3cdcf-fe5c-4bfe-895a-acc86163f190",
+  "id": "74b7d3dd-cdb8-4c5d-a0d4-5df1c5e59587",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -156,8 +156,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "bodyMD": {
-          "name": "bodyMD",
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
           "type": "text",
           "primaryKey": false,
           "notNull": true
