@@ -82,7 +82,7 @@ app.post("/schedule-email", async (c) => {
       .returning();
 
     const completed = await emailQueue.upsertJobScheduler(
-      `firstjob-${Math.floor(Math.random() * (1000 - 500)) + 500}`,
+      created.id,
       {
         pattern: cron,
       },
